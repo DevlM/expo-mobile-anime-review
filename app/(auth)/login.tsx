@@ -1,10 +1,11 @@
-import { useRouter } from 'expo-router';
-import { Text, View, StyleSheet, TextInput, Button } from 'react-native';
-import { z } from 'zod';
-import { Controller, useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import React from 'react';
+import { usersData } from '@/data/users';
 import { AppLogin } from '@/stores/authStore';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useRouter } from 'expo-router';
+import React from 'react';
+import { Controller, useForm } from 'react-hook-form';
+import { Button, StyleSheet, Text, TextInput, View } from 'react-native';
+import { z } from 'zod';
 
 const loginSchema = z.object({
   email: z.email("Format de l'email invalide"),
@@ -17,31 +18,32 @@ type LoginFormData = z.infer<typeof loginSchema>;
 export default function LoginScreen() {
   const router = useRouter();
 
-    const {
-      control,
-      handleSubmit,
-      formState: { errors, isSubmitting },
-    } = useForm<LoginFormData>({
-      resolver: zodResolver(loginSchema),
-      defaultValues: {
-        email: '',
-        password: '',
-      },
-    });
+  const {
+    control,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<LoginFormData>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: {
+      email: '',
+      password: '',
+    },
+  });
 
-      const onSubmit = async (data: LoginFormData) => {
-        // Simulez ici votre appel d'API
-        console.log('Données validées :', data);
-        AppLogin({
-          id: '1',
-          username: 'JohnDoe',
-            email: data.email,
-            createdAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
-        });
-        router.replace('/(tabs)');
-      };
-      
+  const onSubmit = async (data: LoginFormData) => {
+    const defaultUser = usersData[0];
+
+    if (!defaultUser) {
+      return;
+    }
+
+    AppLogin({
+      ...defaultUser,
+      email: data.email,
+    });
+    router.replace('/(tabs)');
+  };
+
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Connexion</Text>
